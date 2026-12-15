@@ -1,0 +1,487 @@
+{
+    "name": "Launch a Hotmart or Kiwify product on Instagram, Facebook and Threads with an EU QUERO comment-to-DM via Rizamo",
+    "nodes": [
+        {
+            "parameters": {
+                "content": "## Launch a Hotmart or Kiwify product on Instagram, Facebook and Threads with an EU QUERO comment-to-DM\n\n### How it works\nFor producers who sell courses, ebooks and memberships on Hotmart or Kiwify. Fill in the form with the product, its checkout link, a caption and an image, and the launch goes out at once:\n\n- One post on Instagram and Facebook asks people to comment EU QUERO, or your own word. Rizamo answers each comment with a private message holding the checkout link behind a button, and replies under the comment.\n- A Threads post carries the link itself, as a Rizamo short link that counts its clicks.\n- A TikTok draft waits in Rizamo for you to finish in the app.\n\nEach network gets the checkout link with its own `src` (`src=instagram`, `src=facebook`, `src=threads`). Hotmart and Kiwify keep `src` on each sale, so their sales reports show which network sold.\n\n### Setup\n1. Install the Rizamo community node (`@rizamohq/n8n-nodes-rizamo`, 0.3.0 or later) and add a Rizamo API credential with a key from Rizamo's Developers page.\n2. Connect your Instagram professional account and Facebook Page in Rizamo, plus Threads and TikTok if you use them.\n3. In each Rizamo node, choose your profile and account. In **Your settings**, change the button, the message and the reply to yours, and set `tiktokDraft` to false to skip TikTok.\n4. Activate the workflow and open the form's production URL.\n\n### Customization\nChange **When** on the posts to Add to Queue or Schedule to post at the launch hour, or add an OpenAI node to write the caption.",
+                "height": 730,
+                "width": 560
+            },
+            "id": "08cf6f8e-5aa0-5e4e-b1a5-347366a4b777",
+            "name": "Sticky Note overview",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -760,
+                -260
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Your launch\nThe form takes the product, the checkout link from Hotmart or Kiwify, the caption, an image and the word people comment.",
+                "height": 520,
+                "width": 460,
+                "color": 7
+            },
+            "id": "8f7fd170-ce52-5515-aeae-d0f47ec12a21",
+            "name": "Sticky Note form",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -160,
+                -260
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## A link per network\nThe checkout link once per network, with `src` naming it, so Hotmart and Kiwify show which network sold.",
+                "height": 520,
+                "width": 240,
+                "color": 7
+            },
+            "id": "49a576cb-19c3-5208-ad04-c9206a971d91",
+            "name": "Sticky Note links",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                320,
+                -260
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Comment EU QUERO\nThe post asks for the word. An automation per account sends the link by DM behind a button and replies under the comment, from the moment the post is live.",
+                "height": 520,
+                "width": 680,
+                "color": 7
+            },
+            "id": "d4ebfef1-257f-579e-9880-eeda9592e4d5",
+            "name": "Sticky Note meta",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                580,
+                -260
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Threads and TikTok\nThreads gets a Rizamo short link that counts clicks. TikTok gets a draft to finish in the app.",
+                "height": 520,
+                "width": 920,
+                "color": 7
+            },
+            "id": "7c5d24ad-1b66-5d40-a67e-b1a05ee53bbd",
+            "name": "Sticky Note rest",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                1280,
+                -260
+            ]
+        },
+        {
+            "parameters": {
+                "formTitle": "Launch a product",
+                "formDescription": "Posts it on Instagram, Facebook and Threads, with a comment-to-DM that sends the checkout link.",
+                "formFields": {
+                    "values": [
+                        {
+                            "fieldLabel": "Product",
+                            "fieldName": "product",
+                            "placeholder": "Curso de Confeitaria",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Checkout link",
+                            "fieldName": "checkoutUrl",
+                            "placeholder": "Your Hotmart offer link or Kiwify checkout link",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Caption",
+                            "fieldName": "caption",
+                            "fieldType": "textarea",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Image",
+                            "fieldName": "image",
+                            "fieldType": "file",
+                            "multipleFiles": false,
+                            "acceptFileTypes": ".jpg, .jpeg, .png, .webp",
+                            "requiredField": true
+                        },
+                        {
+                            "fieldLabel": "Word people comment",
+                            "fieldName": "keyword",
+                            "placeholder": "EU QUERO"
+                        }
+                    ]
+                },
+                "options": {
+                    "formSubmittedText": "Done: the posts and the comment-to-DM are in Rizamo."
+                }
+            },
+            "id": "ec6f3b4f-53ec-5558-8fef-c26e89bfc979",
+            "name": "Launch form",
+            "type": "n8n-nodes-base.formTrigger",
+            "typeVersion": 2.8,
+            "position": [
+                -120,
+                0
+            ],
+            "webhookId": "bbfa6002-6a30-5bf5-a3d7-e74492eddc6c"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "6b6aa77e-4a6f-5355-ad73-06c8abfdd952",
+                            "name": "keyword",
+                            "value": "={{ ($json.keyword || '').trim() || 'EU QUERO' }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "18d5193b-2d99-5159-bf3a-a730c5908021",
+                            "name": "button",
+                            "value": "Quero comprar",
+                            "type": "string"
+                        },
+                        {
+                            "id": "447a7ffe-2628-524d-aa04-9256a75c4bc1",
+                            "name": "dmText",
+                            "value": "Aqui está o link, {{username}}!",
+                            "type": "string"
+                        },
+                        {
+                            "id": "a62fd7f1-ae20-514d-a7a2-5c97fbb65bdf",
+                            "name": "publicReply",
+                            "value": "Te mandei no direct!",
+                            "type": "string"
+                        },
+                        {
+                            "id": "afc67a5b-1edc-5cc8-8b4d-6d18a6a67f79",
+                            "name": "callToAction",
+                            "value": "=Comenta {{ ($json.keyword || '').trim() || 'EU QUERO' }} que eu te mando o link no direct.",
+                            "type": "string"
+                        },
+                        {
+                            "id": "02df2d2e-19c8-53fa-9a48-353c238780b1",
+                            "name": "tiktokDraft",
+                            "value": true,
+                            "type": "boolean"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "id": "27a35241-505f-50e2-baf2-f6b866e3f140",
+            "name": "Your settings",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                120,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "mode": "runOnceForEachItem",
+                "jsCode": "// The checkout link once per network, with src naming it: Hotmart and Kiwify keep src on each sale.\n// Any src already on it is replaced; the link's own parameters, such as Hotmart's off=, stay.\nconst withSource = (network) => {\n  const [address, hash] = $json.checkoutUrl.trim().split('#');\n  const [base, query = ''] = address.split('?');\n  const params = query.split('&').filter((p) => p && !p.startsWith('src='));\n  params.push(`src=${network}`);\n  return `${base}?${params.join('&')}${hash ? `#${hash}` : ''}`;\n};\n// The product as a UTM campaign, such as curso-de-confeitaria.\nconst campaign = $json.product\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-|-$/g, '')\n  .slice(0, 60);\nreturn {\n  json: {\n    ...$json,\n    campaign,\n    links: {\n      instagram: withSource('instagram'),\n      facebook: withSource('facebook'),\n      threads: withSource('threads'),\n    },\n  },\n  binary: $input.item.binary,\n};"
+            },
+            "id": "d2d20cd5-e3b0-537d-8543-1083ac9c27a9",
+            "name": "Links per network",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                360,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "post",
+                "operation": "create",
+                "profileId": "",
+                "accountIds": [],
+                "text": "={{ $json.caption.trim() }}\n\n{{ $json.callToAction }}",
+                "when": "now",
+                "mediaSource": "binary",
+                "binaryPropertyName": "image",
+                "additionalFields": {}
+            },
+            "id": "8056df3f-e284-54bf-bfb0-5ad9fbc0a31a",
+            "name": "Post on Instagram and Facebook",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                620,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "commentAutomation",
+                "operation": "create",
+                "automationAccountId": "",
+                "automationName": "={{ $('Links per network').item.json.product }} on Instagram",
+                "scope": "post",
+                "postId": "={{ $('Post on Instagram and Facebook').item.json.id }}",
+                "keywords": "={{ $('Links per network').item.json.keyword }}",
+                "messageText": "={{ $('Links per network').item.json.dmText }}",
+                "messageLink": "={{ $('Links per network').item.json.links.instagram }}",
+                "match": "word",
+                "additionalFields": {
+                    "button": "={{ $('Links per network').item.json.button }}",
+                    "publicReplies": [
+                        "={{ $('Links per network').item.json.publicReply }}"
+                    ],
+                    "utmCampaign": "={{ $('Links per network').item.json.campaign }}"
+                }
+            },
+            "id": "0c2408b6-39dc-5f55-8571-947b753b2bcb",
+            "name": "EU QUERO on Instagram",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                840,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "commentAutomation",
+                "operation": "create",
+                "automationAccountId": "",
+                "automationName": "={{ $('Links per network').item.json.product }} on Facebook",
+                "scope": "post",
+                "postId": "={{ $('Post on Instagram and Facebook').item.json.id }}",
+                "keywords": "={{ $('Links per network').item.json.keyword }}",
+                "messageText": "={{ $('Links per network').item.json.dmText }}",
+                "messageLink": "={{ $('Links per network').item.json.links.facebook }}",
+                "match": "word",
+                "additionalFields": {
+                    "button": "={{ $('Links per network').item.json.button }}",
+                    "publicReplies": [
+                        "={{ $('Links per network').item.json.publicReply }}"
+                    ],
+                    "utmCampaign": "={{ $('Links per network').item.json.campaign }}"
+                }
+            },
+            "id": "1b3cfb4b-9403-5a88-9d81-fd5d594e557b",
+            "name": "EU QUERO on Facebook",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1060,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "link",
+                "operation": "create",
+                "url": "={{ $('Links per network').item.json.links.threads }}",
+                "additionalFields": {
+                    "utmSource": "threads",
+                    "utmMedium": "social",
+                    "utmCampaign": "={{ $('Links per network').item.json.campaign }}"
+                }
+            },
+            "id": "6360cc01-3f8c-5a46-991a-a6b023123130",
+            "name": "Threads short link",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1320,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "post",
+                "operation": "create",
+                "profileId": "",
+                "accountIds": [],
+                "text": "={{ $('Links per network').item.json.caption.trim() }}\n\n{{ $json.shortUrl }}",
+                "when": "now",
+                "mediaSource": "ids",
+                "mediaIds": "={{ $('Post on Instagram and Facebook').item.json.media.map((m) => m.id).join(',') }}",
+                "additionalFields": {}
+            },
+            "id": "7661c481-cee0-536e-99e3-10803caa824e",
+            "name": "Post on Threads",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1540,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 3
+                    },
+                    "conditions": [
+                        {
+                            "id": "16246133-e5bb-57a6-a5c6-92cc22b83e50",
+                            "leftValue": "={{ $('Links per network').item.json.tiktokDraft }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "5fed682b-c493-50bd-bff4-d8ed2023e406",
+            "name": "TikTok draft?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                1760,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "post",
+                "operation": "create",
+                "profileId": "",
+                "accountIds": [],
+                "text": "={{ $('Links per network').item.json.caption.trim() }}\n\nLink na bio.",
+                "when": "draft",
+                "mediaSource": "ids",
+                "mediaIds": "={{ $('Post on Instagram and Facebook').item.json.media.map((m) => m.id).join(',') }}",
+                "additionalFields": {}
+            },
+            "id": "f0e3801b-3cee-5355-b09c-6ae4adc8d2b7",
+            "name": "TikTok draft",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1980,
+                -20
+            ]
+        }
+    ],
+    "connections": {
+        "Launch form": {
+            "main": [
+                [
+                    {
+                        "node": "Your settings",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Your settings": {
+            "main": [
+                [
+                    {
+                        "node": "Links per network",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Links per network": {
+            "main": [
+                [
+                    {
+                        "node": "Post on Instagram and Facebook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post on Instagram and Facebook": {
+            "main": [
+                [
+                    {
+                        "node": "EU QUERO on Instagram",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "EU QUERO on Instagram": {
+            "main": [
+                [
+                    {
+                        "node": "EU QUERO on Facebook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "EU QUERO on Facebook": {
+            "main": [
+                [
+                    {
+                        "node": "Threads short link",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Threads short link": {
+            "main": [
+                [
+                    {
+                        "node": "Post on Threads",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post on Threads": {
+            "main": [
+                [
+                    {
+                        "node": "TikTok draft?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "TikTok draft?": {
+            "main": [
+                [
+                    {
+                        "node": "TikTok draft",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        }
+    },
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    }
+}

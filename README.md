@@ -62,7 +62,7 @@ The trigger offers every Rizamo event, such as `post.published`, `post.failed`, 
 
 ## Templates
 
-Five workflows to import, each with a sticky note on setup: blog RSS to the queue, clients' posts from Google Sheets with what went live written back, Shopify products as they go live, each client's weekly report to Slack, and comments sorted by AI with replies approved in Slack. See [templates](templates/).
+Seven workflows to import, each with a sticky note on setup: blog RSS to the queue, clients' posts from Google Sheets with what went live written back, Shopify products as they go live, each client's weekly report to Slack, comments sorted by AI with replies approved in Slack, a Hotmart or Kiwify launch with a comment-to-DM, and each day's Hotmart or Kiwify sales per network next to the clicks. See [templates](templates/).
 
 ## Compatibility
 
