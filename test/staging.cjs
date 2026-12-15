@@ -1,7 +1,8 @@
 // Runs the built nodes against a Rizamo API with a real key (Rizamo's staging, from GitHub Actions):
 //   RIZAMO_API_KEY=rz_live_... RIZAMO_API_URL=https://api-staging.rizamo.com/v1 node test/staging.cjs
 // Against the web app's local demo: RIZAMO_API_KEY=any RIZAMO_API_URL=http://localhost:5173/api/v1 RIZAMO_DEMO=1
-// It reads, uploads a file, creates draft posts and deletes them. It never publishes, replies or deletes anything else.
+// It reads, uploads a file, creates draft posts and a paused comment automation and deletes them. It never publishes,
+// replies or deletes anything else.
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const path = require('node:path');
@@ -239,6 +240,119 @@ async function run(label, params, items) {
 		});
 		await run('delete', { resource: 'post', operation: 'delete', postId: post.id });
 		await run('delete the other', { resource: 'post', operation: 'delete', postId: other.id });
+	}
+
+	// Comment automations: one made paused, so it answers nobody, changed, tested and deleted with its links.
+	const metaAccount = accounts.find(
+		(a) => a.status === 'connected' && ['instagram', 'facebook'].includes(a.network),
+	);
+	if (!metaAccount) {
+		console.log('--  comment automations skipped: no connected Instagram account or Facebook Page');
+	} else {
+		const automation = {
+			resource: 'commentAutomation',
+			operation: 'create',
+			automationAccountId: metaAccount.id,
+			automationName: `n8n node check ${new Date().toISOString()}`,
+			scope: 'every',
+			keywords: 'EU QUERO, GUIDE',
+			match: 'word',
+			messageText: 'Here it is, {{username}}',
+			messageLink: 'https://rizamo.com/',
+			additionalFields: {
+				status: 'paused',
+				button: 'Open it',
+				publicReplies: ['Sent you a message!'],
+				utmCampaign: 'n8n-node-check',
+			},
+		};
+		const [auto] = await run('create a paused comment automation', automation);
+		assert.equal(auto.status, 'paused');
+		assert.deepEqual(auto.keywords, ['EU QUERO', 'GUIDE']);
+		assert.ok(auto.message.link, 'the automation lost its link');
+		const made = new Set([auto.id]);
+		const [autoAgain] = await run('create it again in the same execution', automation);
+		made.add(autoAgain.id);
+		if (process.env.RIZAMO_DEMO !== '1')
+			assert.equal(autoAgain.id, auto.id, 'a retry made a second automation');
+
+		await run('get the automation', {
+			resource: 'commentAutomation',
+			operation: 'get',
+			automationId: auto.id,
+		});
+		const listed = await run('get many automations', {
+			resource: 'commentAutomation',
+			operation: 'getAll',
+			returnAll: true,
+			filters: { accountId: metaAccount.id },
+		});
+		assert.ok(
+			listed.some((a) => a.id === auto.id),
+			'the list misses the new automation',
+		);
+
+		const [hit] = await run('test a matching comment', {
+			resource: 'commentAutomation',
+			operation: 'test',
+			automationId: auto.id,
+			testText: 'eu quero!',
+		});
+		assert.equal(hit.triggers, true, `"eu quero!" should match: ${hit.reason}`);
+		const [miss] = await run('test another comment', {
+			resource: 'commentAutomation',
+			operation: 'test',
+			automationId: auto.id,
+			testText: 'nice photo',
+		});
+		assert.equal(miss.triggers, false);
+
+		// Only the text changes: the link and the button stay.
+		const [changed] = await run('update the message text and keywords', {
+			resource: 'commentAutomation',
+			operation: 'update',
+			automationId: auto.id,
+			updateFields: { messageText: 'Here it is again, {{username}}', keywords: 'EU QUERO' },
+		});
+		assert.equal(changed.message.text, 'Here it is again, {{username}}');
+		assert.equal(changed.message.link, auto.message.link);
+		assert.deepEqual(changed.keywords, ['EU QUERO']);
+		const [textOnly] = await run('update it to the text alone', {
+			resource: 'commentAutomation',
+			operation: 'update',
+			automationId: auto.id,
+			updateFields: { noLink: true },
+		});
+		assert.equal(textOnly.message.link, null);
+		assert.equal(textOnly.message.text, 'Here it is again, {{username}}');
+
+		await run('get its runs', {
+			resource: 'commentAutomation',
+			operation: 'getRuns',
+			automationId: auto.id,
+			returnAll: true,
+			runFilters: {},
+		});
+		const links = await run('get the links made for it', {
+			resource: 'link',
+			operation: 'getAll',
+			returnAll: true,
+			filters: { sourceType: 'comment_automation', sourceId: auto.id },
+		});
+		for (const automationId of made) {
+			await run('delete the automation', {
+				resource: 'commentAutomation',
+				operation: 'delete',
+				automationId,
+			});
+		}
+		for (const link of links) {
+			await httpRequest({
+				method: 'DELETE',
+				url: `${BASE}/links/${link.id}`,
+				headers: { Authorization: `Bearer ${KEY}` },
+			});
+		}
 	}
 
 	await assert.rejects(

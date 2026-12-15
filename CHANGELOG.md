@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Comment Automation: create, get, get many, update, delete, test a comment against it and get its runs. An automation answers comments with a keyword on Instagram and Facebook with a private message and a link, optionally after a follow or a tap.
+- Link: get many, also the short links an automation or a post made.
+- Account names for Bluesky and Telegram, and the node's description lists every live network.
+
 ## 0.2.0
 
 - Google Business Profile: its options on Create Post (a button, an event's or an offer's title, start and end, an offer's coupon code, redeem link and terms) and the Event and Offer formats.

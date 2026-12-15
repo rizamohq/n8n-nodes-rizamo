@@ -281,6 +281,8 @@ const NETWORK_NAMES: Record<string, string> = {
 	pinterest: 'Pinterest',
 	x: 'X',
 	google: 'Google Business Profile',
+	bluesky: 'Bluesky',
+	telegram: 'Telegram',
 };
 
 export function accountLabel(account: IDataObject): string {
@@ -307,6 +309,15 @@ export async function getAccounts(this: ILoadOptionsFunctions): Promise<INodePro
 		profileId: typeof profileId === 'string' && profileId.startsWith('prof_') ? profileId : undefined,
 	});
 	return items
+		.map((a) => ({ name: accountLabel(a), value: String(a.id), description: String(a.status ?? '') }))
+		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The accounts comment automations run on: Instagram accounts and Facebook Pages. */
+export async function getAutomationAccounts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const items = await rizamoRequestAllItems.call(this, '/accounts', {});
+	return items
+		.filter((a) => a.network === 'instagram' || a.network === 'facebook')
 		.map((a) => ({ name: accountLabel(a), value: String(a.id), description: String(a.status ?? '') }))
 		.sort((a, b) => a.name.localeCompare(b.name));
 }

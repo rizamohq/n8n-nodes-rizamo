@@ -9,12 +9,15 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { accountFields, accountOperations, profileFields, profileOperations } from './descriptions/AccountDescription';
 import { analyticsFields, analyticsOperations } from './descriptions/AnalyticsDescription';
+import { commentAutomationFields, commentAutomationOperations } from './descriptions/CommentAutomationDescription';
 import { commentFields, commentOperations, threadFields, threadOperations } from './descriptions/InboxDescription';
 import { linkFields, linkOperations } from './descriptions/LinkDescription';
 import { mediaFields, mediaOperations } from './descriptions/MediaDescription';
 import { postFields, postOperations } from './descriptions/PostDescription';
+import { commentAutomation } from './CommentAutomations';
 import {
 	getAccounts,
+	getAutomationAccounts,
 	getProfiles,
 	idempotencyKey,
 	importUrl,
@@ -167,7 +170,7 @@ export class Rizamo implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Publish and schedule social posts on Instagram, Facebook, TikTok, YouTube, Threads and Google Business Profile, answer comments, messages and reviews, and read analytics',
+			'Publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, Bluesky and Telegram, answer comments, messages and reviews, run comment automations, and read analytics',
 		defaults: { name: 'Rizamo' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -183,6 +186,7 @@ export class Rizamo implements INodeType {
 					{ name: 'Account', value: 'account' },
 					{ name: 'Analytic', value: 'analytics' },
 					{ name: 'Comment', value: 'comment' },
+					{ name: 'Comment Automation', value: 'commentAutomation' },
 					{ name: 'Inbox Thread', value: 'thread' },
 					{ name: 'Link', value: 'link' },
 					{ name: 'Media', value: 'media' },
@@ -205,13 +209,15 @@ export class Rizamo implements INodeType {
 			...threadFields,
 			...commentOperations,
 			...commentFields,
+			...commentAutomationOperations,
+			...commentAutomationFields,
 			...linkOperations,
 			...linkFields,
 		],
 	};
 
 	methods = {
-		loadOptions: { getProfiles, getAccounts },
+		loadOptions: { getProfiles, getAccounts, getAutomationAccounts },
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
@@ -356,6 +362,8 @@ export class Rizamo implements INodeType {
 						operation === 'delete'
 							? await rizamoRequest.call(this, 'DELETE', path)
 							: await rizamoRequest.call(this, 'PATCH', path, { hidden: operation === 'hide' });
+				} else if (resource === 'commentAutomation') {
+					result = await commentAutomation.call(this, operation, i);
 				} else if (resource === 'link') {
 					if (operation === 'create') {
 						const extra = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
@@ -380,6 +388,16 @@ export class Rizamo implements INodeType {
 							body,
 							undefined,
 							idempotencyKey.call(this, i, 'link', body),
+						);
+					} else if (operation === 'getAll') {
+						const filters = this.getNodeParameter('filters', i, {}) as IDataObject;
+						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
+						const limit = returnAll ? undefined : (this.getNodeParameter('limit', i) as number);
+						result = await rizamoRequestAllItems.call(
+							this,
+							'/links',
+							{ ...filters, limit: Math.min(limit ?? 200, 200) },
+							limit,
 						);
 					} else {
 						result = await rizamoRequest.call(this, 'GET', `/links/${id(this.getNodeParameter('linkId', i))}`);
