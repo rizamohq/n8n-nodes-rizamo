@@ -41,3 +41,19 @@ Every Monday at 8:00, one Slack message per Rizamo profile: two sentences from O
 ![The workflow in n8n](images/ai-comment-replies.png)
 
 Each new comment on Instagram, Facebook, TikTok, YouTube or Threads is read with its thread and sorted by OpenAI. Replies are drafted and posted only after someone chooses Reply in Slack, spam is hidden, complaints go to Slack, and what is handled is marked done in Rizamo's inbox.
+
+## Launch a Hotmart or Kiwify product on Instagram, Facebook and Threads with an EU QUERO comment-to-DM via Rizamo
+
+`hotmart-kiwify-launch-with-comment-to-dm.json`
+
+![The workflow in n8n](images/hotmart-kiwify-launch.png)
+
+A form takes the product, its checkout link, a caption and an image. One post on Instagram and Facebook asks people to comment EU QUERO, and Rizamo answers each comment with a private message holding the link behind a button, plus a public reply. Threads gets a post with a short link that counts clicks, and TikTok a draft. Each network's link carries its own `src`, which Hotmart and Kiwify keep on each sale.
+
+## Send daily Hotmart or Kiwify sales per network with Rizamo link clicks to Telegram
+
+`hotmart-kiwify-daily-sales-per-network.json`
+
+![The workflow in n8n](images/hotmart-kiwify-daily-sales.png)
+
+Every morning, yesterday's sales of one product from Hotmart or Kiwify, grouped by the `src` on each sale, next to yesterday's clicks on the Rizamo links to the same checkout, comment-to-DM links included. One Telegram message with each network's clicks, sales and revenue, then the total.

@@ -1,0 +1,583 @@
+{
+    "name": "Send daily Hotmart or Kiwify sales per network with Rizamo link clicks to Telegram",
+    "nodes": [
+        {
+            "parameters": {
+                "content": "## Daily Hotmart or Kiwify sales per network, next to Rizamo link clicks, on Telegram\n\n### How it works\nFor producers who post their checkout link with a `src` per network, as the launch template does (`src=instagram`, `src=facebook`, `src=threads`). Hotmart and Kiwify keep `src` on each sale, and Rizamo counts the clicks on each short link.\n\nEvery morning the workflow reads yesterday's sales of one product from Hotmart or Kiwify and groups them by `src`. It finds the Rizamo links that lead to the same checkout, the comment-to-DM links included, and adds up yesterday's clicks per network. One Telegram message shows each network's clicks, sales and revenue, then the total.\n\n### Setup\n1. Install the Rizamo community node (`@rizamohq/n8n-nodes-rizamo`, 0.3.0 or later) and add a Rizamo API credential.\n2. Add an **OAuth2 API** credential with Grant Type Client Credentials:\n   - Hotmart: Access Token URL `https://api-sec-vlc.hotmart.com/security/oauth/token`, the Client ID and Client Secret from Tools > Developer Credentials, Authentication Header.\n   - Kiwify: Access Token URL `https://public-api.kiwify.com/v1/oauth/token`, the keys from Apps > API, Authentication Body.\n3. Choose it in **Hotmart sales** or **Kiwify sales**, and add a Telegram credential.\n4. Fill in **Your settings**.\n\n### Customization\nSend it by email or to a Google Sheet instead of Telegram, or change the hour in **Every morning**.",
+                "height": 680,
+                "width": 600
+            },
+            "id": "e497a526-054a-506c-9a33-60344a0109c6",
+            "name": "Sticky Note overview",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -820,
+                -300
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Yesterday's sales\nThe product's approved sales from Hotmart, or its paid ones from Kiwify, all pages, grouped by `src`.",
+                "height": 560,
+                "width": 1020,
+                "color": 7
+            },
+            "id": "f9b7457f-53dc-5fab-9edd-d465ec905baa",
+            "name": "Sticky Note sales",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                -180,
+                -300
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Clicks on the same checkout\nThe Rizamo links whose address holds your checkout code, comment-to-DM links included, and yesterday's clicks on each, by its `src` (or `utm_source`). Rizamo counts by UTC day.",
+                "height": 560,
+                "width": 900,
+                "color": 7
+            },
+            "id": "047cfa5d-f463-5083-9425-d5158f7ad977",
+            "name": "Sticky Note clicks",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                880,
+                -300
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## The report\nOne message: clicks, sales and revenue per network, sales without `src` apart, then the total.",
+                "height": 560,
+                "width": 420,
+                "color": 7
+            },
+            "id": "ebd79c05-dbbe-5671-8c97-820f02d1fd85",
+            "name": "Sticky Note report",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                1820,
+                -300
+            ]
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "triggerAtHour": 8
+                        }
+                    ]
+                }
+            },
+            "id": "03b0c481-0e86-5545-bfb9-1760a64fa34b",
+            "name": "Every morning",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1.2,
+            "position": [
+                -140,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "37fe1021-4292-538e-bdea-f47f840f7c8e",
+                            "name": "platform",
+                            "value": "hotmart",
+                            "type": "string"
+                        },
+                        {
+                            "id": "c4441440-09d2-555b-8e3d-d0184209dd0d",
+                            "name": "productId",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "f1e52602-2b6b-5851-b199-72e3d275f646",
+                            "name": "productName",
+                            "value": "Curso de Confeitaria",
+                            "type": "string"
+                        },
+                        {
+                            "id": "3d1deb03-7b48-5ff3-9c0f-903b2f775d95",
+                            "name": "checkoutCode",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "72ad68d2-b35c-5bac-baf8-867675d041a2",
+                            "name": "kiwifyAccountId",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "00dcfa21-6b4f-565d-8190-0a5027091b51",
+                            "name": "telegramChatId",
+                            "value": "",
+                            "type": "string"
+                        },
+                        {
+                            "id": "75a402d8-492d-5ebd-95a6-3b96a91a7e10",
+                            "name": "day",
+                            "value": "={{ $today.minus({ days: 1 }).toFormat('yyyy-MM-dd') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "75e7f181-a813-59ed-a021-32eb7f68a4d6",
+                            "name": "startMs",
+                            "value": "={{ $today.minus({ days: 1 }).toMillis() }}",
+                            "type": "number"
+                        },
+                        {
+                            "id": "51095a7c-975c-511b-af13-68cf396104ca",
+                            "name": "endMs",
+                            "value": "={{ $today.toMillis() - 1 }}",
+                            "type": "number"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "c87a7d42-895c-5d8e-be07-6cd25e82b6fc",
+            "name": "Your settings",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                80,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": false,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 3
+                    },
+                    "conditions": [
+                        {
+                            "id": "0225ce90-4b1d-5716-b47f-f55f66630f02",
+                            "leftValue": "={{ $json.platform.trim().toLowerCase() }}",
+                            "rightValue": "hotmart",
+                            "operator": {
+                                "type": "string",
+                                "operation": "equals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "2b434e4d-baea-5ad7-80d0-14bdc90f5b93",
+            "name": "Hotmart?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                300,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://developers.hotmart.com/payments/api/v1/sales/history",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "oAuth2Api",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "product_id",
+                            "value": "={{ $json.productId }}"
+                        },
+                        {
+                            "name": "start_date",
+                            "value": "={{ $json.startMs }}"
+                        },
+                        {
+                            "name": "end_date",
+                            "value": "={{ $json.endMs }}"
+                        },
+                        {
+                            "name": "max_results",
+                            "value": "50"
+                        }
+                    ]
+                },
+                "options": {
+                    "pagination": {
+                        "pagination": {
+                            "paginationMode": "updateAParameterInEachRequest",
+                            "parameters": {
+                                "parameters": [
+                                    {
+                                        "type": "qs",
+                                        "name": "page_token",
+                                        "value": "={{ $response.body.page_info.next_page_token }}"
+                                    }
+                                ]
+                            },
+                            "paginationCompleteWhen": "other",
+                            "completeExpression": "={{ !$response.body.page_info?.next_page_token }}",
+                            "limitPagesFetched": true,
+                            "maxRequests": 50
+                        }
+                    }
+                }
+            },
+            "id": "d7a93e62-e43e-50af-a861-a137ad4d3781",
+            "name": "Hotmart sales",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                520,
+                -100
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://public-api.kiwify.com/v1/sales",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "oAuth2Api",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "product_id",
+                            "value": "={{ $json.productId }}"
+                        },
+                        {
+                            "name": "start_date",
+                            "value": "={{ $json.day }} 00:00:00.000"
+                        },
+                        {
+                            "name": "end_date",
+                            "value": "={{ $json.day }} 23:59:59.999"
+                        },
+                        {
+                            "name": "view_full_sale_details",
+                            "value": "true"
+                        },
+                        {
+                            "name": "page_size",
+                            "value": "50"
+                        },
+                        {
+                            "name": "page_number",
+                            "value": "1"
+                        }
+                    ]
+                },
+                "sendHeaders": true,
+                "headerParameters": {
+                    "parameters": [
+                        {
+                            "name": "x-kiwify-account-id",
+                            "value": "={{ $json.kiwifyAccountId }}"
+                        }
+                    ]
+                },
+                "options": {
+                    "pagination": {
+                        "pagination": {
+                            "paginationMode": "updateAParameterInEachRequest",
+                            "parameters": {
+                                "parameters": [
+                                    {
+                                        "type": "qs",
+                                        "name": "page_number",
+                                        "value": "={{ $pageCount + 1 }}"
+                                    }
+                                ]
+                            },
+                            "paginationCompleteWhen": "other",
+                            "completeExpression": "={{ ($response.body.data || []).length < 50 }}",
+                            "limitPagesFetched": true,
+                            "maxRequests": 50
+                        }
+                    }
+                }
+            },
+            "id": "4790fc14-a28f-5911-b09e-6cb3e16bb764",
+            "name": "Kiwify sales",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.5,
+            "position": [
+                520,
+                100
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Each page of sales becomes one total per src: how many and how much.\nconst settings = $('Your settings').first().json;\nconst hotmart = settings.platform.trim().toLowerCase() === 'hotmart';\nconst sales = [];\nfor (const page of $input.all()) {\n  if (hotmart) {\n    for (const s of page.json.items || []) {\n      sales.push({ src: s.purchase?.tracking?.source || '', amount: s.purchase?.price?.value || 0, currency: s.purchase?.price?.currency_code || 'BRL' });\n    }\n  } else {\n    // Kiwify's amounts are in cents. Only paid sales count.\n    for (const s of page.json.data || []) {\n      if (!['paid', 'approved'].includes(s.status)) continue;\n      sales.push({ src: s.tracking?.src || s.tracking?.utm_source || '', amount: (s.payment?.charge_amount || 0) / 100, currency: s.payment?.charge_currency || s.currency || 'BRL' });\n    }\n  }\n}\nconst bySource = {};\nfor (const sale of sales) {\n  const key = sale.src.trim().toLowerCase();\n  bySource[key] ??= { sales: 0, amount: 0 };\n  bySource[key].sales += 1;\n  bySource[key].amount += sale.amount;\n}\nreturn [{ json: { bySource, currency: sales[0]?.currency || 'BRL', count: sales.length } }];"
+            },
+            "id": "7c561cbe-427a-5b3c-ad8a-349ddb855f87",
+            "name": "Sales per network",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                740,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "link",
+                "operation": "getAll",
+                "returnAll": true,
+                "filters": {}
+            },
+            "id": "46245944-62b0-549d-8665-ec28cc2f34ae",
+            "name": "All Rizamo links",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1000,
+                0
+            ],
+            "alwaysOutputData": true
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "loose",
+                        "version": 3
+                    },
+                    "conditions": [
+                        {
+                            "id": "d38eb2e0-e3c2-5f59-9fa6-2763a9dec08c",
+                            "leftValue": "={{ !!$('Your settings').first().json.checkoutCode && ($json.url || '').includes($('Your settings').first().json.checkoutCode) && /[?&](src|utm_source)=/.test($json.url || '') }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "id": "af7316b1-d04b-5a52-b05f-bcc911b4c4d5",
+            "name": "Same checkout?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.4,
+            "position": [
+                1220,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "link",
+                "operation": "get",
+                "linkId": "={{ $json.id }}"
+            },
+            "id": "1d287dde-469a-50db-addc-124c4691e51c",
+            "name": "Clicks per day",
+            "type": "@rizamohq/n8n-nodes-rizamo.rizamo",
+            "typeVersion": 1,
+            "position": [
+                1440,
+                -100
+            ]
+        },
+        {
+            "parameters": {},
+            "id": "d1684ba2-037d-519c-b5f7-65b796866fce",
+            "name": "Together",
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.3,
+            "position": [
+                1660,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "jsCode": "// Clicks from Rizamo and sales from the platform, per network, in one message.\nconst settings = $('Your settings').first().json;\nconst { bySource, currency, count } = $('Sales per network').first().json;\nconst money = (n) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(n);\nconst NAMES = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', tiktok: 'TikTok', youtube: 'YouTube', linkedin: 'LinkedIn' };\n\n// Yesterday's clicks per src, from each link that reached Clicks per day.\nconst clicks = {};\nfor (const item of $input.all()) {\n  const days = item.json.stats?.days;\n  if (!days) continue;\n  // The network is the link's src, or its utm_source when it has no src.\n  const param = (name) => (item.json.url || '').match(new RegExp(`[?&]${name}=([^&#]+)`))?.[1];\n  const src = decodeURIComponent(param('src') || param('utm_source') || '').toLowerCase();\n  clicks[src] = (clicks[src] || 0) + (days.find((d) => d.day === settings.day)?.clicks || 0);\n}\n\nconst sources = [...new Set([...Object.keys(clicks), ...Object.keys(bySource)])].filter(Boolean).sort();\nconst lines = sources.map((src) => {\n  const s = bySource[src] || { sales: 0, amount: 0 };\n  const parts = [`${clicks[src] || 0} cliques`, `${s.sales} ${s.sales === 1 ? 'venda' : 'vendas'}`];\n  if (s.sales) parts.push(money(s.amount));\n  return `${NAMES[src] || src}: ${parts.join(', ')}`;\n});\nif (bySource['']) lines.push(`Sem src: ${bySource[''].sales} ${bySource[''].sales === 1 ? 'venda' : 'vendas'}, ${money(bySource[''].amount)}`);\nconst total = Object.values(bySource).reduce((sum, s) => sum + s.amount, 0);\nconst [y, m, d] = settings.day.split('-');\nconst text = [`Vendas de ${d}/${m}, ${settings.productName}`, ...lines, `Total: ${count} ${count === 1 ? 'venda' : 'vendas'}, ${money(total)}`].join('\\n');\nreturn [{ json: { text } }];"
+            },
+            "id": "0538e824-947d-5fc3-93fd-22fee938af3c",
+            "name": "Report",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1900,
+                0
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "={{ $('Your settings').first().json.telegramChatId }}",
+                "text": "={{ $json.text }}",
+                "additionalFields": {
+                    "appendAttribution": false
+                }
+            },
+            "id": "7bf92c9b-7b93-5b97-8c93-b2d8605d3da7",
+            "name": "Send on Telegram",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1.2,
+            "position": [
+                2120,
+                0
+            ],
+            "webhookId": "c07f834e-7065-5764-85fb-b08464154adb"
+        }
+    ],
+    "connections": {
+        "Every morning": {
+            "main": [
+                [
+                    {
+                        "node": "Your settings",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Your settings": {
+            "main": [
+                [
+                    {
+                        "node": "Hotmart?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Hotmart?": {
+            "main": [
+                [
+                    {
+                        "node": "Hotmart sales",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Kiwify sales",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Hotmart sales": {
+            "main": [
+                [
+                    {
+                        "node": "Sales per network",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Kiwify sales": {
+            "main": [
+                [
+                    {
+                        "node": "Sales per network",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Sales per network": {
+            "main": [
+                [
+                    {
+                        "node": "All Rizamo links",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "All Rizamo links": {
+            "main": [
+                [
+                    {
+                        "node": "Same checkout?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Same checkout?": {
+            "main": [
+                [
+                    {
+                        "node": "Clicks per day",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Together",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Clicks per day": {
+            "main": [
+                [
+                    {
+                        "node": "Together",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Together": {
+            "main": [
+                [
+                    {
+                        "node": "Report",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Report": {
+            "main": [
+                [
+                    {
+                        "node": "Send on Telegram",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "settings": {
+        "executionOrder": "v1",
+        "timezone": "America/Sao_Paulo"
+    }
+}
