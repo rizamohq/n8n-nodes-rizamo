@@ -18,6 +18,7 @@ import { commentAutomation } from './CommentAutomations';
 import {
 	getAccounts,
 	getAutomationAccounts,
+	getDiscordChannels,
 	getProfiles,
 	idempotencyKey,
 	importUrl,
@@ -71,7 +72,14 @@ function networkOptions(this: IExecuteFunctions, i: number): Record<string, IDat
 		};
 	}
 
-	return { tiktok, instagram, youtube, facebook, threads, google };
+	// Discord: the channel is required on every message; tags go as a list.
+	const discord = { ...(this.getNodeParameter('discordOptions', i, {}) as IDataObject) };
+	const tagIds = splitList(discord.tagIds ?? '').slice(0, 5);
+	if (tagIds.length) discord.tagIds = tagIds;
+	else delete discord.tagIds;
+	for (const key of ['channelId', 'title', 'threadName']) if (discord[key] === '') delete discord[key];
+
+	return { tiktok, instagram, youtube, facebook, threads, google, discord };
 }
 
 async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObject> {
@@ -170,7 +178,7 @@ export class Rizamo implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, Bluesky and Telegram, answer comments, messages and reviews, run comment automations, and read analytics',
+			'Publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, answer comments, messages and reviews, run comment automations, and read analytics',
 		defaults: { name: 'Rizamo' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -217,7 +225,7 @@ export class Rizamo implements INodeType {
 	};
 
 	methods = {
-		loadOptions: { getProfiles, getAccounts, getAutomationAccounts },
+		loadOptions: { getProfiles, getAccounts, getAutomationAccounts, getDiscordChannels },
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

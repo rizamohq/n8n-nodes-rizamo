@@ -328,6 +328,63 @@ const threadsOptions: INodeProperties = {
 	],
 };
 
+const discordOptions: INodeProperties = {
+	displayName: 'Discord Options',
+	name: 'discordOptions',
+	type: 'collection',
+	placeholder: 'Add Option',
+	default: {},
+	displayOptions: show(['create']),
+	description:
+		"Every Discord message needs its channel, with no default. A forum or media channel's post also needs a title.",
+	options: [
+		{
+			displayName: 'Channel Name or ID',
+			name: 'channelId',
+			type: 'options',
+			typeOptions: { loadOptionsMethod: 'getDiscordChannels', loadOptionsDependsOn: ['accountIds'] },
+			default: '',
+			description:
+				'The channel the message goes to, from the server chosen in Accounts. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		},
+		{
+			displayName: 'Send Announcements to Following Servers',
+			name: 'crosspost',
+			type: 'boolean',
+			default: true,
+			description: 'Whether an announcement channel\'s message also goes to the servers that follow the channel',
+		},
+		{
+			displayName: 'Send Without Notifying',
+			name: 'silent',
+			type: 'boolean',
+			default: false,
+			description: "Whether the message goes out without a sound or push (Discord's @silent)",
+		},
+		{
+			displayName: 'Tag IDs',
+			name: 'tagIds',
+			type: 'string',
+			default: '',
+			description: "Forum and media channels: up to 5 of the channel's tags, by their Discord IDs, separated by commas",
+		},
+		{
+			displayName: 'Thread Name',
+			name: 'threadName',
+			type: 'string',
+			default: '',
+			description: 'Text and announcement channels: opens a thread under the message with this name, for replies',
+		},
+		{
+			displayName: 'Title',
+			name: 'title',
+			type: 'string',
+			default: '',
+			description: "Forum and media channels (required there): the post's title, up to 100 characters",
+		},
+	],
+};
+
 const googleOptions: INodeProperties = {
 	displayName: 'Google Business Profile Options',
 	name: 'googleOptions',
@@ -555,6 +612,7 @@ export const postFields: INodeProperties[] = [
 	facebookOptions,
 	threadsOptions,
 	googleOptions,
+	discordOptions,
 
 	/* ---------------- get, publish, delete ---------------- */
 	{
