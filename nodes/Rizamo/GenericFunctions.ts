@@ -283,6 +283,7 @@ const NETWORK_NAMES: Record<string, string> = {
 	google: 'Google Business Profile',
 	bluesky: 'Bluesky',
 	telegram: 'Telegram',
+	discord: 'Discord',
 };
 
 export function accountLabel(account: IDataObject): string {
@@ -311,6 +312,38 @@ export async function getAccounts(this: ILoadOptionsFunctions): Promise<INodePro
 	return items
 		.map((a) => ({ name: accountLabel(a), value: String(a.id), description: String(a.status ?? '') }))
 		.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The channels of the Discord servers chosen in Create Post that Rizamo's bot can post in. Every Discord message goes to
+ * one channel, with no default. With two servers, each channel names its server.
+ */
+export async function getDiscordChannels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	let chosen: string[] = [];
+	try {
+		chosen = splitList(this.getCurrentNodeParameter('accountIds'));
+	} catch {
+		chosen = [];
+	}
+	if (!chosen.length) return [];
+	const accounts = await rizamoRequestAllItems.call(this, '/accounts', {});
+	const servers = accounts.filter((a) => a.network === 'discord' && chosen.includes(String(a.id)));
+	const options: INodePropertyOptions[] = [];
+	for (const server of servers) {
+		const { items } = (await rizamoRequest.call(
+			this,
+			'GET',
+			`/accounts/${encodeURIComponent(String(server.id))}/discord/channels`,
+		)) as { items: IDataObject[] };
+		for (const channel of items.filter((c) => c.canPost === true)) {
+			options.push({
+				name: `#${String(channel.name)}${servers.length > 1 ? ` (${String(server.name ?? server.handle)})` : ''}`,
+				value: String(channel.id),
+				description: String(channel.kind),
+			});
+		}
+	}
+	return options;
 }
 
 /** The accounts comment automations run on: Instagram accounts and Facebook Pages. */

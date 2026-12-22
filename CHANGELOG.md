@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Discord: its options on Create Post (the channel, from a list of the chosen server's channels, a forum post's title and tags, a thread under the message, send without notifying, and announcements to following servers), and Discord in account names.
+
 ## 0.3.0
 
 - Comment Automation: create, get, get many, update, delete, test a comment against it and get its runs. An automation answers comments with a keyword on Instagram and Facebook with a private message and a link, optionally after a follow or a tap.

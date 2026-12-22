@@ -4,7 +4,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/rizamohq/n8n-nodes-rizamo)
 
-The [Rizamo](https://rizamo.com) nodes for [n8n](https://n8n.io): publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, Bluesky and Telegram, answer comments, messages and reviews, run comment automations, and read analytics, from your workflows.
+The [Rizamo](https://rizamo.com) nodes for [n8n](https://n8n.io): publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, answer comments, messages and reviews, run comment automations, and read analytics, from your workflows.
 
 - **Rizamo:** posts, media, accounts, profiles, analytics, the inbox, comments, comment automations and short links.
 - **Rizamo Trigger:** starts a workflow when a post goes out or fails, a comment, message or review arrives, or an account disconnects.
