@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Rizamo Trigger: the profiles it listens to are now under Options, as n8n's review asks. A trigger added before keeps its profiles; to choose others, add the trigger again.
+
 ## 0.4.0
 
 - Discord: its options on Create Post (the channel, from a list of the chosen server's channels, a forum post's title and tags, a thread under the message, send without notifying, and announcements to following servers), and Discord in account names.

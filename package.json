@@ -1,6 +1,6 @@
 {
     "name": "@rizamohq/n8n-nodes-rizamo",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "n8n nodes for Rizamo: publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, answer comments, messages and reviews, run comment automations, and read analytics.",
     "license": "MIT",
     "homepage": "https://github.com/rizamohq/n8n-nodes-rizamo#readme",
