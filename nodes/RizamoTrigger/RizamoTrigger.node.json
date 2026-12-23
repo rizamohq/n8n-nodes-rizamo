@@ -1,6 +1,6 @@
 {
 	"node": "@rizamohq/n8n-nodes-rizamo.rizamoTrigger",
-	"nodeVersion": "1.0",
+	"nodeVersion": "1.1",
 	"codexVersion": "1.0",
 	"categories": ["Marketing & Content", "Communication"],
 	"resources": {

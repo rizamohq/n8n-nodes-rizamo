@@ -69,7 +69,9 @@ export class RizamoTrigger implements INodeType {
 		name: 'rizamoTrigger',
 		icon: { light: 'file:../Rizamo/rizamo.svg', dark: 'file:../Rizamo/rizamo.dark.svg' },
 		group: ['trigger'],
-		version: 1,
+		// 1.1 moved the profiles into Options. Version 1 nodes keep theirs where saved workflows have them.
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
 		description: 'Starts the workflow when something happens in Rizamo: a post goes out or fails, a comment or message arrives',
 		defaults: { name: 'Rizamo Trigger' },
@@ -88,13 +90,39 @@ export class RizamoTrigger implements INodeType {
 				description: 'The events that start the workflow',
 			},
 			{
-				displayName: 'Profile Names or IDs',
+				displayName:
+					'This trigger keeps the profiles it was set up with. To choose profiles, add a new Rizamo Trigger and pick them in Options.',
+				name: 'profilesNotice',
+				type: 'notice',
+				default: '',
+				displayOptions: { show: { '@version': [1] } },
+			},
+			{
+				// Version 1's profile field, hidden so that saved workflows keep their profiles.
+				displayName: 'Profile IDs',
 				name: 'profileIds',
-				type: 'multiOptions',
-				typeOptions: { loadOptionsMethod: 'getProfiles' },
+				type: 'hidden',
 				default: [],
-				description:
-					'Only events of these profiles. Left empty, every profile\'s. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				displayOptions: { show: { '@version': [1] } },
+			},
+			{
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: { show: { '@version': [{ _cnd: { gte: 1.1 } }] } },
+				options: [
+					{
+						displayName: 'Profile Names or IDs',
+						name: 'profileIds',
+						type: 'multiOptions',
+						typeOptions: { loadOptionsMethod: 'getProfiles' },
+						default: [],
+						description:
+							'Only events of these profiles. Left empty, every profile\'s. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+				],
 			},
 		],
 	};
@@ -118,7 +146,11 @@ export class RizamoTrigger implements INodeType {
 
 			async create(this: IHookFunctions): Promise<boolean> {
 				const events = this.getNodeParameter('events') as string[];
-				const profileIds = splitList(this.getNodeParameter('profileIds', []));
+				const profileIds = splitList(
+					this.getNode().typeVersion < 1.1
+						? this.getNodeParameter('profileIds', [])
+						: this.getNodeParameter('options.profileIds', []),
+				);
 				const workflow = this.getWorkflow();
 				const body: IDataObject = {
 					url: this.getNodeWebhookUrl('default'),
