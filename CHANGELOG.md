@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Pinterest: its options on Create Post (the board, from a list of the chosen account's boards, a board section, the Pin's title and link, a video's cover, and the AI labels) and the Pin format.
+- Slack: its options on Create Post (the channel, from a list of the chosen workspace's public channels, or a private one's link or ID, link previews, and the name and picture on the message).
+- Mastodon and Slack in account names, and the node's description lists every live network.
+
 ## 0.4.1
 
 - Rizamo Trigger: the profiles it listens to are now under Options, as n8n's review asks. A trigger added before keeps its profiles; to choose others, add the trigger again.

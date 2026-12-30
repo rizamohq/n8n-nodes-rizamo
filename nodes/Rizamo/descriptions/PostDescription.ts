@@ -385,6 +385,112 @@ const discordOptions: INodeProperties = {
 	],
 };
 
+const pinterestOptions: INodeProperties = {
+	displayName: 'Pinterest Options',
+	name: 'pinterestOptions',
+	type: 'collection',
+	placeholder: 'Add Option',
+	default: {},
+	displayOptions: show(['create']),
+	description: 'Every Pin needs its board, with no default',
+	options: [
+		{
+			displayName: 'Board Name or ID',
+			name: 'boardId',
+			type: 'options',
+			typeOptions: { loadOptionsMethod: 'getPinterestBoards', loadOptionsDependsOn: ['accountIds'] },
+			default: '',
+			description:
+				'The board the Pin goes to, from the account chosen in Accounts. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		},
+		{
+			displayName: 'Board Section ID',
+			name: 'boardSectionId',
+			type: 'string',
+			default: '',
+			description: "A section of the board, by Pinterest's ID (its digits). Left out, the Pin goes to the board itself.",
+		},
+		{
+			displayName: 'Cover Media ID',
+			name: 'coverMediaId',
+			type: 'string',
+			default: '',
+			placeholder: 'med_...',
+			description: "Videos: an image in Rizamo shown before the video plays. Left out, the video's first frame.",
+		},
+		{
+			displayName: 'Is AI-Generated',
+			name: 'isAiGenerated',
+			type: 'boolean',
+			default: false,
+			description: 'Whether to label the Pin as made or changed with AI',
+		},
+		{
+			displayName: 'Link',
+			name: 'link',
+			type: 'string',
+			default: '',
+			description: 'Where the Pin leads when someone opens it, such as the page of the product or the recipe',
+		},
+		{
+			displayName: 'Shows a Person Made With AI',
+			name: 'aiPerson',
+			type: 'boolean',
+			default: false,
+			description: 'Whether the Pin shows a person made or changed with AI, a label of its own beside Is AI-Generated',
+		},
+		{
+			displayName: 'Title',
+			name: 'title',
+			type: 'string',
+			default: '',
+			description: "The Pin's title, up to 100 characters. Left out, Pinterest shows the description.",
+		},
+	],
+};
+
+const slackOptions: INodeProperties = {
+	displayName: 'Slack Options',
+	name: 'slackOptions',
+	type: 'collection',
+	placeholder: 'Add Option',
+	default: {},
+	displayOptions: show(['create']),
+	description: 'Every Slack message needs its channel, with no default',
+	options: [
+		{
+			displayName: 'Channel Name or ID',
+			name: 'channelId',
+			type: 'options',
+			typeOptions: { loadOptionsMethod: 'getSlackChannels', loadOptionsDependsOn: ['accountIds'] },
+			default: '',
+			description:
+				'The channel the message goes to, from the public channels of the workspace chosen in Accounts. For a private channel, type /invite @Rizamo in it, then give its link or ID. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		},
+		{
+			displayName: 'Name on the Message',
+			name: 'username',
+			type: 'string',
+			default: '',
+			description: "The name the message shows, up to 80 characters. Left out, the workspace's name.",
+		},
+		{
+			displayName: 'Picture URL',
+			name: 'pictureUrl',
+			type: 'string',
+			default: '',
+			description: "A link to the image the message shows. Left out, the workspace's icon.",
+		},
+		{
+			displayName: 'Show Link Previews',
+			name: 'linkPreview',
+			type: 'boolean',
+			default: true,
+			description: 'Whether a message without files shows previews of the links in its text',
+		},
+	],
+};
+
 const googleOptions: INodeProperties = {
 	displayName: 'Google Business Profile Options',
 	name: 'googleOptions',
@@ -588,6 +694,7 @@ export const postFields: INodeProperties[] = [
 					{ name: 'Feed', value: 'feed' },
 					{ name: 'Offer (Google Business Profile)', value: 'offer' },
 					{ name: 'Photo', value: 'photo' },
+					{ name: 'Pin (Pinterest)', value: 'pin' },
 					{ name: 'Reel', value: 'reel' },
 					{ name: 'Short', value: 'short' },
 					{ name: 'Story', value: 'story' },
@@ -612,7 +719,9 @@ export const postFields: INodeProperties[] = [
 	facebookOptions,
 	threadsOptions,
 	googleOptions,
+	pinterestOptions,
 	discordOptions,
+	slackOptions,
 
 	/* ---------------- get, publish, delete ---------------- */
 	{
