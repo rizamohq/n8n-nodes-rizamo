@@ -284,6 +284,8 @@ const NETWORK_NAMES: Record<string, string> = {
 	bluesky: 'Bluesky',
 	telegram: 'Telegram',
 	discord: 'Discord',
+	mastodon: 'Mastodon',
+	slack: 'Slack',
 };
 
 export function accountLabel(account: IDataObject): string {
@@ -314,11 +316,8 @@ export async function getAccounts(this: ILoadOptionsFunctions): Promise<INodePro
 		.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/**
- * The channels of the Discord servers chosen in Create Post that Rizamo's bot can post in. Every Discord message goes to
- * one channel, with no default. With two servers, each channel names its server.
- */
-export async function getDiscordChannels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+/** The accounts of one network among those chosen in Create Post's Accounts. */
+async function chosenAccounts(this: ILoadOptionsFunctions, network: string): Promise<IDataObject[]> {
 	let chosen: string[] = [];
 	try {
 		chosen = splitList(this.getCurrentNodeParameter('accountIds'));
@@ -327,19 +326,81 @@ export async function getDiscordChannels(this: ILoadOptionsFunctions): Promise<I
 	}
 	if (!chosen.length) return [];
 	const accounts = await rizamoRequestAllItems.call(this, '/accounts', {});
-	const servers = accounts.filter((a) => a.network === 'discord' && chosen.includes(String(a.id)));
+	return accounts.filter((a) => a.network === network && chosen.includes(String(a.id)));
+}
+
+/** One account's list under `/accounts/{id}/...`, such as its Discord channels or its Pinterest boards. */
+async function accountList(this: ILoadOptionsFunctions, account: IDataObject, path: string): Promise<IDataObject[]> {
+	const { items } = (await rizamoRequest.call(
+		this,
+		'GET',
+		`/accounts/${encodeURIComponent(String(account.id))}/${path}`,
+	)) as { items: IDataObject[] };
+	return items;
+}
+
+/** With two accounts of a network chosen, each item names its account. */
+const whose = (accounts: IDataObject[], account: IDataObject) =>
+	accounts.length > 1 ? ` (${String(account.name ?? account.handle)})` : '';
+
+/**
+ * The channels of the Discord servers chosen in Create Post that Rizamo's bot can post in. Every Discord message goes to
+ * one channel, with no default. With two servers, each channel names its server.
+ */
+export async function getDiscordChannels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const servers = await chosenAccounts.call(this, 'discord');
 	const options: INodePropertyOptions[] = [];
 	for (const server of servers) {
-		const { items } = (await rizamoRequest.call(
-			this,
-			'GET',
-			`/accounts/${encodeURIComponent(String(server.id))}/discord/channels`,
-		)) as { items: IDataObject[] };
-		for (const channel of items.filter((c) => c.canPost === true)) {
+		for (const channel of (await accountList.call(this, server, 'discord/channels')).filter((c) => c.canPost === true)) {
 			options.push({
-				name: `#${String(channel.name)}${servers.length > 1 ? ` (${String(server.name ?? server.handle)})` : ''}`,
+				name: `#${String(channel.name)}${whose(servers, server)}`,
 				value: String(channel.id),
 				description: String(channel.kind),
+			});
+		}
+	}
+	return options;
+}
+
+const BOARD_PRIVACY: Record<string, string> = {
+	public: 'Public board',
+	secret: 'Secret board',
+	protected: 'Ads-only board',
+};
+
+/**
+ * The boards the Pinterest accounts chosen in Create Post can pin to, their own and group boards. Every Pin goes to one
+ * board, with no default. With two accounts, each board names its account.
+ */
+export async function getPinterestBoards(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const pinners = await chosenAccounts.call(this, 'pinterest');
+	const options: INodePropertyOptions[] = [];
+	for (const account of pinners) {
+		for (const board of await accountList.call(this, account, 'pinterest/boards')) {
+			options.push({
+				name: `${String(board.name)}${whose(pinners, account)}`,
+				value: String(board.id),
+				description: BOARD_PRIVACY[String(board.privacy)] ?? String(board.privacy),
+			});
+		}
+	}
+	return options;
+}
+
+/**
+ * The public channels of the Slack workspaces chosen in Create Post. Rizamo joins one the first time it posts there; a
+ * private channel is never listed. Every Slack message goes to one channel, with no default. With two workspaces, each
+ * channel names its workspace.
+ */
+export async function getSlackChannels(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const workspaces = await chosenAccounts.call(this, 'slack');
+	const options: INodePropertyOptions[] = [];
+	for (const workspace of workspaces) {
+		for (const channel of await accountList.call(this, workspace, 'slack/channels')) {
+			options.push({
+				name: `#${String(channel.name)}${whose(workspaces, workspace)}`,
+				value: String(channel.id),
+				...(typeof channel.members === 'number' ? { description: `${channel.members} members` } : {}),
 			});
 		}
 	}

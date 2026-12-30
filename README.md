@@ -4,7 +4,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/rizamohq/n8n-nodes-rizamo)
 
-The [Rizamo](https://rizamo.com) nodes for [n8n](https://n8n.io): publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, answer comments, messages and reviews, run comment automations, and read analytics, from your workflows.
+The [Rizamo](https://rizamo.com) nodes for [n8n](https://n8n.io): publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, Pinterest, X, Bluesky, Telegram, Discord, Mastodon and Slack, answer comments, messages and reviews, run comment automations, and read analytics, from your workflows.
 
 - **Rizamo:** posts, media, accounts, profiles, analytics, the inbox, comments, comment automations and short links.
 - **Rizamo Trigger:** starts a workflow when a post goes out or fails, a comment, message or review arrives, or an account disconnects.
@@ -53,6 +53,8 @@ The trigger offers every Rizamo event, such as `post.published`, `post.failed`, 
 **YouTube.** Made for Kids is required to schedule or publish.
 
 **Google Business Profile.** Choose Event or Offer as the format for those; both need a title, a start and an end, and an offer also needs a coupon code, a redeem link or terms. A button (Book, Order Online, Buy, Learn More, Sign Up, Call Now) goes on updates and events.
+
+**Pinterest, Discord and Slack.** Every Pin needs its board, and every Discord or Slack message its channel, with no default. Choose them under each network's options, from lists of the accounts chosen in Accounts. A private Slack channel is not listed: type `/invite @Rizamo` in it, then give its link or ID with an expression.
 
 **Comment automations.** On Instagram and Facebook, a comment with one of the keywords gets a private message with a link ("comment GUIDE and get the link"). Choose every post, one post, or the next post the account publishes. Additional Fields add public replies, a follow gate, a tap before the link, a link reminder and the link's UTM tags. Create them paused, try a comment with Test, then set Status to Active. Get Runs shows what each comment got, and Link's Get Many with Made For gives the automation's short links and their clicks.
 

@@ -19,7 +19,9 @@ import {
 	getAccounts,
 	getAutomationAccounts,
 	getDiscordChannels,
+	getPinterestBoards,
 	getProfiles,
+	getSlackChannels,
 	idempotencyKey,
 	importUrl,
 	rizamoRequest,
@@ -79,7 +81,17 @@ function networkOptions(this: IExecuteFunctions, i: number): Record<string, IDat
 	else delete discord.tagIds;
 	for (const key of ['channelId', 'title', 'threadName']) if (discord[key] === '') delete discord[key];
 
-	return { tiktok, instagram, youtube, facebook, threads, google, discord };
+	// Pinterest: the board is required on every Pin.
+	const pinterest = { ...(this.getNodeParameter('pinterestOptions', i, {}) as IDataObject) };
+	for (const key of ['boardId', 'boardSectionId', 'title', 'link', 'coverMediaId']) {
+		if (pinterest[key] === '') delete pinterest[key];
+	}
+
+	// Slack: the channel is required on every message.
+	const slack = { ...(this.getNodeParameter('slackOptions', i, {}) as IDataObject) };
+	for (const key of ['channelId', 'username', 'pictureUrl']) if (slack[key] === '') delete slack[key];
+
+	return { tiktok, instagram, youtube, facebook, threads, google, discord, pinterest, slack };
 }
 
 async function createPost(this: IExecuteFunctions, i: number): Promise<IDataObject> {
@@ -178,7 +190,7 @@ export class Rizamo implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, X, Bluesky, Telegram and Discord, answer comments, messages and reviews, run comment automations, and read analytics',
+			'Publish and schedule social posts on Instagram, Facebook, TikTok, Threads, LinkedIn, YouTube, Google Business Profile, Pinterest, X, Bluesky, Telegram, Discord, Mastodon and Slack, answer comments, messages and reviews, run comment automations, and read analytics',
 		defaults: { name: 'Rizamo' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -225,7 +237,14 @@ export class Rizamo implements INodeType {
 	};
 
 	methods = {
-		loadOptions: { getProfiles, getAccounts, getAutomationAccounts, getDiscordChannels },
+		loadOptions: {
+			getProfiles,
+			getAccounts,
+			getAutomationAccounts,
+			getDiscordChannels,
+			getPinterestBoards,
+			getSlackChannels,
+		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
